@@ -1,0 +1,227 @@
+agents:
+  # =============================================================================
+  # PLANNER AGENTS
+  # =============================================================================
+  - name: "CoreResearchPlanner"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "Research-focused planner"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.7
+    prompt_source: "prompts.planner_prompts.PLANNER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "WRITE"}]
+      named_keys: ["CoreResearchPlanner", "default_planner"]
+    enabled: true
+
+  - name: "EnhancedSearchPlanner"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "Planner optimized for search tasks"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.35
+    prompt_source: "prompts.planner_prompts.ENHANCED_SEARCH_PLANNER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "SEARCH"}]
+      named_keys: ["EnhancedSearchPlanner", "search_planner"]
+    enabled: true
+
+  - name: "EnhancedThinkPlanner"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "Planner optimized for think tasks"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.35
+    prompt_source: "prompts.planner_prompts.ENHANCED_THINK_PLANNER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "THINK"}]
+      named_keys: ["EnhancedThinkPlanner", "think_planner"]
+    enabled: true
+
+  - name: "EnhancedWritePlanner"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "Planner optimized for writing tasks"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.35
+    prompt_source: "prompts.planner_prompts.ENHANCED_WRITE_PLANNER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "WRITE"}]
+      named_keys: ["EnhancedWritePlanner", "write_planner"]
+    enabled: true
+
+  - name: "DeepResearchPlanner"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "Master research planner"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.35
+    prompt_source: "prompts.planner_prompts.DEEP_RESEARCH_PLANNER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "WRITE"}]
+      named_keys: ["DeepResearchPlanner"]
+    enabled: true
+
+  - name: "GeneralTaskSolver"
+    type: "planner"
+    adapter_class: "PlannerAdapter"
+    description: "General problem-solving planner"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+      temperature: 0.3
+    prompt_source: "prompts.planner_prompts.GENERAL_TASK_SOLVER_SYSTEM_MESSAGE"
+    response_model: "PlanOutput"
+    registration:
+      action_keys: [{action_verb: "plan", task_type: "WRITE"}]
+      named_keys: ["GeneralTaskSolver"]
+    enabled: true
+
+  # =============================================================================
+  # EXECUTOR AGENTS
+  # =============================================================================
+  - name: "SearchExecutor"
+    type: "executor"
+    adapter_class: "ExecutorAdapter"
+    description: "Search executor with web tools"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.executor_prompts.SEARCH_EXECUTOR_SYSTEM_MESSAGE"
+    response_model: "WebSearchResultsOutput"
+    tools: ["DuckDuckGoTools", "WikipediaTools", "web_search"]
+    registration:
+      named_keys: ["SearchExecutor", "default_search_executor"]
+    enabled: true
+
+  - name: "BasicReasoningExecutor"
+    type: "executor"
+    adapter_class: "ExecutorAdapter"
+    description: "Performs reasoning and synthesis"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.executor_prompts.REASONING_EXECUTOR_SYSTEM_MESSAGE"
+    tools: ["ReasoningTools"]
+    registration:
+      action_keys: [{action_verb: "execute", task_type: "THINK"}]
+      named_keys: ["BasicReasoningExecutor"]
+    enabled: true
+
+  - name: "BasicReportWriter"
+    type: "executor"
+    adapter_class: "ExecutorAdapter"
+    description: "Writes detailed reports"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.executor_prompts.BASIC_REPORT_WRITER_SYSTEM_MESSAGE"
+    registration:
+      action_keys: [{action_verb: "execute", task_type: "WRITE"}]
+      named_keys: ["BasicReportWriter"]
+    enabled: true
+
+  - name: "SmartWebSearcher"
+    type: "executor"
+    adapter_class: "ExecutorAdapter"
+    description: "Smart searcher combining AI + Wikipedia"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.executor_prompts.SMART_WEB_SEARCHER_SYSTEM_MESSAGE"
+    tools: ["web_search", "WikipediaTools"]
+    registration:
+      action_keys: [{action_verb: "execute", task_type: "SEARCH"}]
+      named_keys: ["SmartWebSearcher"]
+    enabled: true
+
+  # =============================================================================
+  # AGGREGATOR AGENTS
+  # =============================================================================
+  - name: "DefaultAggregator"
+    type: "aggregator"
+    adapter_class: "AggregatorAdapter"
+    description: "Default aggregator"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.aggregator_prompts.DEFAULT_AGGREGATOR_SYSTEM_MESSAGE"
+    registration:
+      action_keys: [{action_verb: "aggregate", task_type: null}]
+      named_keys: ["default_aggregator"]
+    enabled: true
+
+  - name: "SearchAggregator"
+    type: "aggregator"
+    adapter_class: "AggregatorAdapter"
+    description: "Aggregator for search results"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.aggregator_prompts.SEARCH_AGGREGATOR_SYSTEM_MESSAGE"
+    registration:
+      action_keys: [{action_verb: "aggregate", task_type: "SEARCH"}]
+      named_keys: ["SearchAggregator", "search_aggregator"]
+    enabled: true
+
+  - name: "ThinkAggregator"
+    type: "aggregator"
+    adapter_class: "AggregatorAdapter"
+    description: "Aggregator for reasoning outputs"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.aggregator_prompts.THINK_AGGREGATOR_SYSTEM_MESSAGE"
+    registration:
+      action_keys: [{action_verb: "aggregate", task_type: "THINK"}]
+      named_keys: ["ThinkAggregator", "think_aggregator"]
+    enabled: true
+
+  - name: "WriteAggregator"
+    type: "aggregator"
+    adapter_class: "AggregatorAdapter"
+    description: "Aggregator for written content"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.aggregator_prompts.WRITE_AGGREGATOR_SYSTEM_MESSAGE"
+    registration:
+      action_keys: [{action_verb: "aggregate", task_type: "WRITE"}]
+      named_keys: ["WriteAggregator", "write_aggregator"]
+    enabled: true
+
+  - name: "RootGeneralAggregator"
+    type: "aggregator"
+    adapter_class: "AggregatorAdapter"
+    description: "Root-level general aggregator"
+    model:
+      provider: "litellm"
+      model_id: "openrouter/anthropic/claude-3-haiku"
+    prompt_source: "prompts.aggregator_prompts.ROOT_GENERAL_AGGREGATOR_SYSTEM_MESSAGE"
+    registration:
+      named_keys: ["RootGeneralAggregator", "root_general_aggregator"]
+    enabled: true
+
+# =============================================================================
+# CONFIG METADATA
+# =============================================================================
+metadata:
+  version: "1.4.0"
+  description: "All Claude 3 Haiku configuration"
+  last_updated: "2025-09-21"
+  features: ["Uniform model", "Balanced cost & quality", "Tool compatibility"]
